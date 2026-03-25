@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ClassAround 결제 동기화 데모 · 로그인</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body class="bg login-page">
+  <main class="login-wrap">
+    <section class="card login-card">
+      <h1>결제 동기화 데모</h1>
+      <p class="muted">프로그램 로그인 후 자동 수집과 현금 수동 등록을 테스트할 수 있습니다.</p>
+
+      <form id="loginForm" class="stack gap-md">
+        <label>
+          <span>프로그램 아이디</span>
+          <input type="text" name="id" placeholder="예: admin" required />
+        </label>
+        <label>
+          <span>프로그램 비밀번호</span>
+          <input type="password" name="password" placeholder="예: 1234" required />
+        </label>
+        <button class="btn primary" type="submit">로그인</button>
+      </form>
+
+      <p id="loginMessage" class="message"></p>
+      <div class="notice">
+        <strong>초기 계정</strong>
+        <div>.env의 APP_LOGIN_ID / APP_LOGIN_PASSWORD 값으로 접속합니다.</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById('loginForm');
+    const message = document.getElementById('loginMessage');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      message.textContent = '로그인 중...';
+
+      const formData = new FormData(form);
+      const payload = {
+        id: formData.get('id'),
+        password: formData.get('password')
+      };
+
+      const response = await fetch('/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        message.textContent = data.message || '로그인에 실패했습니다.';
+        return;
+      }
+
+      location.href = '/app';
+    });
+  </script>
+</body>
+</html>

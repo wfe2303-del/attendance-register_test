@@ -1,0 +1,30 @@
+{
+  "login": {
+    "id": [
+      "input[name='member_id']",
+      "input[name='id']",
+      "input[type='text']"
+    ],
+    "password": [
+      "input[name='member_pw']",
+      "input[name='password']",
+      "input[type='password']"
+    ],
+    "submit": [
+      "button:has-text('로그인')",
+      "input[type='submit']"
+    ]
+  },
+  "menu": {
+    "paymentGroup": [
+      "text=결제관리"
+    ],
+    "paymentHistory": [
+      "text=결제 내역"
+    ],
+    "csvExport": [
+      "text=CSV내보내기",
+      "text=CSV 내보내기"
+    ]
+  }
+}

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ClassAround 결제 동기화 데모</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body class="bg">
+  <header class="topbar">
+    <div>
+      <h1>ClassAround 결제 동기화 데모</h1>
+      <p class="muted">1시간 주기 자동 수집 + 수동 현금결제 등록 시범운행용</p>
+    </div>
+    <div class="actions-inline">
+      <a class="btn ghost" href="/api/export/payments.csv">통합 CSV 다운로드</a>
+      <button class="btn ghost" id="logoutBtn">로그아웃</button>
+    </div>
+  </header>
+
+  <main class="container grid-2">
+    <section class="card">
+      <h2>1. 대상 사이트 설정</h2>
+      <form id="settingsForm" class="stack gap-md">
+        <label>
+          <span>대상 URL</span>
+          <input type="url" name="targetBaseUrl" placeholder="https://admin.classaround.kr/" required />
+        </label>
+        <label>
+          <span>대상 사이트 아이디</span>
+          <input type="text" name="targetLoginId" placeholder="예: wfe2303" required />
+        </label>
+        <label>
+          <span>대상 사이트 비밀번호</span>
+          <input type="password" name="targetLoginPassword" placeholder="변경 없으면 비워두기" />
+        </label>
+        <label>
+          <span>Cron 표현식</span>
+          <input type="text" name="syncCron" placeholder="0 * * * *" required />
+          <small class="muted">기본값은 매 정시 1회입니다.</small>
+        </label>
+        <label class="inline-check">
+          <input type="checkbox" name="headless" />
+          <span>헤드리스 모드 사용</span>
+        </label>
+        <button class="btn primary" type="submit">설정 저장</button>
+      </form>
+      <p class="message" id="settingsMessage"></p>
+    </section>
+
+    <section class="card">
+      <h2>2. 즉시 동기화 / 상태</h2>
+      <div class="stack gap-md">
+        <div id="schedulerInfo" class="notice"></div>
+        <button class="btn primary" id="syncNowBtn">지금 동기화</button>
+        <p class="message" id="syncMessage"></p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3. 수동 현금결제 등록</h2>
+      <form id="manualCashForm" class="stack gap-md">
+        <label><span>구매자</span><input type="text" name="buyerName" required /></label>
+        <label><span>전화번호</span><input type="text" name="phone" placeholder="01012345678" required /></label>
+        <label><span>강의명</span><input type="text" name="lectureName" required /></label>
+        <label><span>결제금액</span><input type="number" name="paymentAmount" required /></label>
+        <label><span>결제일</span><input type="text" name="paymentDate" placeholder="2026-03-25 10:30" required /></label>
+        <label><span>상태</span>
+          <select name="status">
+            <option value="수강생">수강생</option>
+            <option value="환불자">환불자</option>
+          </select>
+        </label>
+        <label><span>비고</span><input type="text" name="memo" placeholder="현금결제, 계좌이체 등" /></label>
+        <button class="btn primary" type="submit">현금결제 저장</button>
+      </form>
+      <p class="message" id="manualCashMessage"></p>
+    </section>
+
+    <section class="card">
+      <h2>4. 현금결제 CSV 업로드</h2>
+      <form id="cashCsvForm" class="stack gap-md">
+        <input type="file" name="file" accept=".csv" required />
+        <small class="muted">권장 헤더: 구매자, 전화번호, 강의명, 결제금액, 결제일, 비고, 상태</small>
+        <button class="btn primary" type="submit">CSV 업로드</button>
+      </form>
+      <p class="message" id="cashCsvMessage"></p>
+    </section>
+
+    <section class="card full-width">
+      <div class="row-between">
+        <h2>5. 결제내역</h2>
+        <div class="actions-inline">
+          <input type="text" id="searchInput" placeholder="이름/전화번호/강의명 검색" />
+          <select id="sourceTypeFilter">
+            <option value="">전체</option>
+            <option value="auto_csv">자동수집</option>
+            <option value="cash_manual">현금수동</option>
+          </select>
+          <button class="btn ghost" id="refreshPaymentsBtn">새로고침</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>구매자</th>
+              <th>전화번호</th>
+              <th>강의명</th>
+              <th>결제금액</th>
+              <th>환불금액</th>
+              <th>결제일</th>
+              <th>환불일</th>
+              <th>상태</th>
+              <th>원천</th>
+              <th>비고</th>
+            </tr>
+          </thead>
+          <tbody id="paymentsTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card full-width">
+      <h2>6. 동기화 실행 로그</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>시작</th>
+              <th>종료</th>
+              <th>트리거</th>
+              <th>상태</th>
+              <th>신규</th>
+              <th>업데이트</th>
+              <th>파일</th>
+              <th>오류</th>
+            </tr>
+          </thead>
+          <tbody id="runsTbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/assets/app.js"></script>
+</body>
+</html>
